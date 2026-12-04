@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>محرر المنيو | واو كريب</title>
+  <link rel="icon" href="images/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --o:#FF5A1F; --od:#E04612; --c:#FFF6EC; --c2:#FCEBDA; --ink:#2A1810; --ink2:#6B4A3A; --line:#f1dcc9; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Rubik",system-ui,sans-serif; background:var(--c); color:var(--ink); }
+    button, input, textarea, select { font:inherit; color:inherit; }
+    header { position:sticky; top:0; z-index:10; background:var(--o); color:#fff; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; box-shadow:0 4px 14px -6px rgba(0,0,0,.3); }
+    header img { width:44px; height:44px; border-radius:10px; }
+    header h1 { font-size:1.2rem; margin:0; }
+    header .sp { flex:1; }
+    .btn { border:0; border-radius:999px; padding:.55rem 1.1rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; text-decoration:none; }
+    .btn-w { background:#fff; color:var(--o); }
+    .btn-o { background:var(--o); color:#fff; }
+    .btn-o:hover { background:var(--od); }
+    .btn-g { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.7); }
+    .btn-soft { background:var(--c2); color:var(--ink); }
+    .btn-del { background:#fdecea; color:#c62828; }
+    .btn-sm { padding:.3rem .7rem; font-size:.85rem; }
+    main { max-width:980px; margin:0 auto; padding:1.2rem; }
+    .help { background:#fff; border-inline-start:5px solid var(--o); border-radius:14px; padding:1rem 1.2rem; margin-bottom:1rem; line-height:1.8; }
+    .help ol { margin:.3rem 0 0; padding-inline-start:1.3rem; }
+    .tabs { display:flex; gap:.4rem; margin-bottom:1rem; flex-wrap:wrap; }
+    .tab { border:2px solid var(--o); background:#fff; color:var(--o); border-radius:999px; padding:.45rem 1rem; font-weight:800; cursor:pointer; }
+    .tab.on { background:var(--o); color:#fff; }
+    .panel { display:none; } .panel.on { display:block; }
+    .cat { background:#fff; border-radius:16px; margin-bottom:1rem; overflow:hidden; border:1px solid var(--line); }
+    .cat > summary { list-style:none; cursor:pointer; padding:.9rem 1.1rem; display:flex; align-items:center; gap:.6rem; font-weight:800; font-size:1.1rem; background:var(--c2); }
+    .cat > summary::-webkit-details-marker { display:none; }
+    .cat > summary::before { content:"▸"; color:var(--o); transition:.2s; }
+    .cat[open] > summary::before { transform:rotate(90deg); }
+    html[dir=rtl] .cat > summary::before { content:"◂"; }
+    html[dir=rtl] .cat[open] > summary::before { transform:rotate(-90deg); }
+    .cat > summary .n { color:var(--ink2); font-weight:400; font-size:.9rem; }
+    .cat-body { padding:1rem; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+    label.f { display:grid; gap:.2rem; font-size:.85rem; font-weight:700; color:var(--ink2); }
+    label.f input, label.f textarea, label.f select { border:2px solid var(--line); border-radius:10px; padding:.5rem .65rem; font-weight:400; background:#fff; color:var(--ink); outline:0; }
+    label.f input:focus, label.f textarea:focus { border-color:var(--o); }
+    [dir=ltr] { text-align:left; }
+    .item { border:2px solid var(--line); border-radius:14px; padding:.8rem; margin-bottom:.8rem; display:grid; gap:.6rem; background:#fffdfb; }
+    .item.hidden-item { opacity:.55; }
+    .item-head { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .item-head strong { flex:1; font-size:1.05rem; }
+    .chk { display:inline-flex; align-items:center; gap:.3rem; font-weight:700; font-size:.88rem; background:var(--c); padding:.3rem .6rem; border-radius:999px; cursor:pointer; }
+    .prices { display:grid; gap:.4rem; }
+    .price-row { display:grid; grid-template-columns:1fr 1fr 110px auto; gap:.4rem; align-items:end; }
+    .price-row input[type=number] { font-weight:800; color:var(--o); }
+    .mini { font-size:.78rem; color:var(--ink2); }
+    .card { background:#fff; border-radius:16px; padding:1rem; border:1px solid var(--line); margin-bottom:1rem; display:grid; gap:.6rem; }
+    .toast { position:fixed; bottom:1.2rem; left:50%; transform:translate(-50%, 30px); background:var(--ink); color:#fff; padding:.6rem 1.2rem; border-radius:999px; opacity:0; transition:.25s; font-weight:700; pointer-events:none; z-index:50; }
+    .toast.show { opacity:1; transform:translate(-50%, 0); }
+    .dirty { background:#FFD23F; color:var(--ink); border-radius:999px; padding:.2rem .7rem; font-size:.8rem; font-weight:800; display:none; }
+    .dirty.show { display:inline-block; }
+    @media (max-width:640px) { .row2 { grid-template-columns:1fr; } .price-row { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="images/logo.png" alt="">
+    <h1>محرر المنيو</h1>
+    <span class="dirty" id="dirty">في تعديلات مش محمّلة</span>
+    <span class="sp"></span>
+    <a class="btn btn-g" href="index.html" target="_blank">👀 شوف الموقع</a>
+    <button class="btn btn-g" id="resetBtn" type="button">↺ رجّع الأصل</button>
+    <button class="btn btn-w" id="downloadBtn" type="button">⬇ تحميل الملف (menu.js)</button>
+  </header>
+
+  <main>
+    <div class="help">
+      <strong>إزاي تعدّل المنيو من غير برمجة:</strong>
+      <ol>
+        <li>عدّل الأسعار والأسماء من هنا. تعديلاتك بتتحفظ تلقائيًا على الجهاز ده.</li>
+        <li>لما تخلص، دوس <b>«تحميل الملف (menu.js)»</b>.</li>
+        <li>حط الملف اللي اتحمل مكان الملف القديم في فولدر <b>data</b> جوه فولدر الموقع (أو ارفعه على الاستضافة).</li>
+      </ol>
+      <span class="mini">علشان تخفي صنف خلص مؤقتًا، شيل علامة «ظاهر» بدل ما تمسحه.</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-p="menu" type="button">🥞 المنيو</button>
+      <button class="tab" data-p="branches" type="button">📍 الفروع</button>
+      <button class="tab" data-p="reviews" type="button">⭐ التقييمات</button>
+      <button class="tab" data-p="settings" type="button">⚙️ الإعدادات</button>
+    </div>
+
+    <section class="panel on" id="p-menu">
+      <div id="menuEd"></div>
+      <button class="btn btn-soft" id="addCat" type="button">+ قسم جديد</button>
+    </section>
+    <section class="panel" id="p-branches"><div id="branchEd"></div><button class="btn btn-soft" id="addBranch" type="button">+ فرع جديد</button></section>
+    <section class="panel" id="p-reviews">
+      <p class="mini">انسخ تقييمات حقيقية من جوجل أو فيسبوك وحطها هنا (مع موافقة صاحبها لو أمكن). لو مفيش تقييمات، الموقع بيعرض زرار «اكتب تقييمك على جوجل».</p>
+      <div id="reviewEd"></div><button class="btn btn-soft" id="addReview" type="button">+ تقييم جديد</button>
+    </section>
+    <section class="panel" id="p-settings"><div id="settingsEd"></div></section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script src="data/menu.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const ORIGINAL = JSON.parse(JSON.stringify(window.WOW_DATA));
+    const KEY = "wow-editor-draft";
+    let D;
+    try { D = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { D = null; }
+    if (!D) D = JSON.parse(JSON.stringify(ORIGINAL));
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    /* get / set a value by path like "menu.0.items.3.name.ar" */
+    function getP(path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), D); }
+    function setP(path, v) {
+      const ks = path.split("."); const last = ks.pop();
+      const o = ks.reduce((o, k) => (o[k] == null ? (o[k] = {}) : o[k]), D);
+      o[last] = v;
+    }
+    function save(rerender) {
+      localStorage.setItem(KEY, JSON.stringify(D));
+      $("#dirty").classList.add("show");
+      if (rerender) render();
+    }
+
+    const inp = (path, label, opts = {}) => {
+      const v = getP(path);
+      const dir = opts.ltr ? ' dir="ltr"' : "";
+      const type = opts.type || "text";
+      if (opts.area) return `<label class="f">${label}<textarea data-p="${path}" rows="2"${dir}>${esc(v)}</textarea></label>`;
+      return `<label class="f">${label}<input data-p="${path}" type="${type}" value="${esc(v)}"${dir}${type === "number" ? ' min="0" inputmode="numeric"' : ""}></label>`;
+    };
+
+    /* ---------- menu ---------- */
+    function renderMenu() {
+      const open = new Set([...document.querySelectorAll("#menuEd details[open]")].map((d) => d.dataset.i));
+      $("#menuEd").innerHTML = D.menu.map((cat, ci) => `
+        <details class="cat" data-i="${ci}" ${open.has(String(ci)) ? "open" : ""}>
+          <summary>${esc(cat.name.ar)} <span class="n">· ${cat.items.length} صنف</span></summary>
+          <div class="cat-body">
+            <div class="row2" style="margin-bottom:.8rem">
+              ${inp(`menu.${ci}.name.ar`, "اسم القسم (عربي)")}
+              ${inp(`menu.${ci}.name.en`, "Section name (English)", { ltr: true })}
+            </div>
+            ${cat.items.map((it, ii) => `
+              <div class="item ${it.hidden ? "hidden-item" : ""}">
+                <div class="item-head">
+                  <strong>${esc(it.name.ar) || "صنف جديد"}</strong>
+                  <label class="chk"><input type="checkbox" data-c="menu.${ci}.items.${ii}.hidden" data-invert ${it.hidden ? "" : "checked"}> ظاهر</label>
+                  <label class="chk"><input type="checkbox" data-c="menu.${ci}.items.${ii}.isNew" ${it.isNew ? "checked" : ""}> جديد NEW</label>
+                  <button class="btn btn-soft btn-sm" data-act="up" data-ci="${ci}" data-ii="${ii}" type="button" title="لفوق">▲</button>
+                  <button class="btn btn-soft btn-sm" data-act="down" data-ci="${ci}" data-ii="${ii}" type="button" title="لتحت">▼</button>
+                  <button class="btn btn-del btn-sm" data-act="delItem" data-ci="${ci}" data-ii="${ii}" type="button">🗑 امسح</button>
+                </div>
+                <div class="row2">
+                  ${inp(`menu.${ci}.items.${ii}.name.ar`, "الاسم (عربي)")}
+                  ${inp(`menu.${ci}.items.${ii}.name.en`, "Name (English)", { ltr: true })}
+                  ${inp(`menu.${ci}.items.${ii}.desc.ar`, "المكونات (عربي)", { area: true })}
+                  ${inp(`menu.${ci}.items.${ii}.desc.en`, "Ingredients (English)", { area: true, ltr: true })}
+                </div>
+                <div class="prices">
+                  ${it.prices.map((p, pi) => `
+                    <div class="price-row">
+                      ${inp(`menu.${ci}.items.${ii}.prices.${pi}.ar`, "الحجم (مثلاً كريب / رول) — سيبه فاضي لو سعر واحد")}
+                      ${inp(`menu.${ci}.items.${ii}.prices.${pi}.en`, "Size (English)", { ltr: true })}
+                      ${inp(`menu.${ci}.items.${ii}.prices.${pi}.price`, "السعر (ج.م)", { type: "number" })}
+                      ${it.prices.length > 1 ? `<button class="btn btn-del btn-sm" data-act="delPrice" data-ci="${ci}" data-ii="${ii}" data-pi="${pi}" type="button">✕</button>` : "<span></span>"}
+                    </div>`).join("")}
+                  <div><button class="btn btn-soft btn-sm" data-act="addPrice" data-ci="${ci}" data-ii="${ii}" type="button">+ حجم/سعر تاني</button></div>
+                </div>
+              </div>`).join("")}
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <button class="btn btn-o" data-act="addItem" data-ci="${ci}" type="button">+ صنف جديد في «${esc(cat.name.ar)}»</button>
+              <button class="btn btn-del" data-act="delCat" data-ci="${ci}" type="button">🗑 امسح القسم كله</button>
+            </div>
+          </div>
+        </details>`).join("");
+    }
+
+    /* ---------- branches ---------- */
+    function renderBranches() {
+      $("#branchEd").innerHTML = D.branches.map((b, i) => `
+        <div class="card">
+          <div class="item-head"><strong>${esc(b.name.ar)}</strong><button class="btn btn-del btn-sm" data-act="delBranch" data-i="${i}" type="button">🗑 امسح</button></div>
+          <div class="row2">
+            ${inp(`branches.${i}.name.ar`, "اسم الفرع (عربي)")}
+            ${inp(`branches.${i}.name.en`, "Branch name (English)", { ltr: true })}
+            ${inp(`branches.${i}.address.ar`, "العنوان (عربي)", { area: true })}
+            ${inp(`branches.${i}.address.en`, "Address (English)", { area: true, ltr: true })}
+            ${inp(`branches.${i}.phone`, "رقم التليفون", { ltr: true })}
+            ${inp(`branches.${i}.whatsapp`, "رقم الواتساب اللي بيستقبل الطلبات", { ltr: true })}
+          </div>
+          ${inp(`branches.${i}.mapQuery`, "اللي يتكتب في جوجل ماب علشان يلاقي الفرع (اسم المكان أو العنوان)")}
+        </div>`).join("");
+    }
+
+    /* ---------- reviews ---------- */
+    function renderReviews() {
+      $("#reviewEd").innerHTML = (D.reviews || []).map((r, i) => `
+        <div class="card">
+          <div class="item-head"><strong>${esc(r.name) || "تقييم"}</strong><button class="btn btn-del btn-sm" data-act="delReview" data-i="${i}" type="button">🗑 امسح</button></div>
+          <div class="row2">
+            ${inp(`reviews.${i}.name`, "اسم العميل")}
+            ${inp(`reviews.${i}.branch`, "الفرع (اختياري)")}
+          </div>
+          ${inp(`reviews.${i}.text`, "التقييم", { area: true })}
+          ${inp(`reviews.${i}.stars`, "عدد النجوم (1 لـ 5)", { type: "number" })}
+        </div>`).join("") || `<p class="mini">مفيش تقييمات لسه.</p>`;
+    }
+
+    /* ---------- settings ---------- */
+    function renderSettings() {
+      $("#settingsEd").innerHTML = `
+        <div class="card">
+          <strong>التواصل</strong>
+          <div class="row2">
+            ${inp("settings.hotline", "الخط الساخن", { ltr: true })}
+            ${inp("settings.whatsapp", "واتساب احتياطي (لو الفرع ملوش رقم)", { ltr: true })}
+          </div>
+        </div>
+        <div class="card">
+          <strong>المواعيد</strong>
+          <div class="row2">
+            ${inp("settings.hours.open", "بنفتح الساعة (0–23) — ١٢ الظهر = 12", { type: "number" })}
+            ${inp("settings.hours.close", "بنقفل الساعة (0–23) — ٣ الفجر = 3", { type: "number" })}
+            ${inp("settings.hours.ar", "المواعيد زي ما تظهر (عربي)")}
+            ${inp("settings.hours.en", "Hours as shown (English)", { ltr: true })}
+          </div>
+        </div>
+        <div class="card">
+          <strong>السوشيال ميديا والتقييمات</strong>
+          <div class="row2">
+            ${inp("settings.social.facebook", "لينك فيسبوك", { ltr: true })}
+            ${inp("settings.social.instagram", "لينك انستجرام", { ltr: true })}
+            ${inp("settings.social.tiktok", "لينك تيك توك", { ltr: true })}
+            ${inp("settings.googleReviewsUrl", "لينك صفحة التقييم على جوجل ماب", { ltr: true })}
+          </div>
+        </div>`;
+    }
+
+    function render() { renderMenu(); renderBranches(); renderReviews(); renderSettings(); }
+
+    /* ---------- events ---------- */
+    document.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.dataset.p) {
+        const v = el.type === "number" ? (el.value === "" ? 0 : Number(el.value)) : el.value;
+        setP(el.dataset.p, v);
+        save(false);
+        // keep the card titles in step without re-drawing (so focus stays put)
+        const box = el.closest(".item, .card");
+        if (box && /(\.name\.ar|reviews\.\d+\.name)$/.test(el.dataset.p)) box.querySelector(".item-head strong").textContent = el.value;
+        const m = el.dataset.p.match(/^menu\.(\d+)\.name\.ar$/);
+        if (m) el.closest("details").querySelector("summary").firstChild.textContent = el.value + " ";
+      }
+    });
+    document.addEventListener("change", (e) => {
+      const el = e.target;
+      if (el.dataset.c) {
+        const v = el.hasAttribute("data-invert") ? !el.checked : el.checked;
+        setP(el.dataset.c, v);
+        save(true);
+      }
+    });
+    const blankItem = () => ({ name: { ar: "", en: "" }, desc: { ar: "", en: "" }, prices: [{ ar: "", en: "", price: 0 }] });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      const ci = +b.dataset.ci, ii = +b.dataset.ii, pi = +b.dataset.pi, i = +b.dataset.i;
+      const items = D.menu[ci] && D.menu[ci].items;
+      switch (b.dataset.act) {
+        case "addItem": items.push(blankItem()); break;
+        case "delItem": if (!confirm(`تمسح «${items[ii].name.ar}»؟`)) return; items.splice(ii, 1); break;
+        case "up": if (ii > 0) [items[ii - 1], items[ii]] = [items[ii], items[ii - 1]]; break;
+        case "down": if (ii < items.length - 1) [items[ii + 1], items[ii]] = [items[ii], items[ii + 1]]; break;
+        case "addPrice": items[ii].prices.push({ ar: "", en: "", price: 0 }); break;
+        case "delPrice": items[ii].prices.splice(pi, 1); break;
+        case "delCat": if (!confirm(`تمسح قسم «${D.menu[ci].name.ar}» بكل أصنافه؟`)) return; D.menu.splice(ci, 1); break;
+        case "delBranch": if (!confirm("تمسح الفرع ده؟")) return; D.branches.splice(i, 1); break;
+        case "delReview": D.reviews.splice(i, 1); break;
+      }
+      save(true);
+    });
+    $("#addCat").onclick = () => { D.menu.push({ id: "cat-" + Date.now(), name: { ar: "قسم جديد", en: "New section" }, photo: "", items: [blankItem()] }); save(true); };
+    $("#addBranch").onclick = () => { D.branches.push({ id: "branch-" + Date.now(), name: { ar: "فرع جديد", en: "New branch" }, address: { ar: "", en: "" }, phone: "", whatsapp: "", mapQuery: "" }); save(true); };
+    $("#addReview").onclick = () => { (D.reviews = D.reviews || []).push({ name: "", branch: "", text: "", stars: 5 }); save(true); };
+    document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+      document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + t.dataset.p));
+    });
+    $("#resetBtn").onclick = () => {
+      if (!confirm("ترجع لآخر ملف menu.js محفوظ وتلغي التعديلات اللي هنا؟")) return;
+      localStorage.removeItem(KEY); D = JSON.parse(JSON.stringify(ORIGINAL)); $("#dirty").classList.remove("show"); render(); toast("رجعنا للأصل");
+    };
+
+    function validate() {
+      const problems = [];
+      D.menu.forEach((c) => c.items.forEach((it) => {
+        if (!it.name.ar.trim()) problems.push(`في صنف من غير اسم في قسم «${c.name.ar}»`);
+        it.prices.forEach((p) => { if (!(p.price > 0)) problems.push(`«${it.name.ar || "صنف"}» سعره صفر`); });
+      }));
+      return problems;
+    }
+    $("#downloadBtn").onclick = () => {
+      const probs = validate();
+      if (probs.length && !confirm("خلي بالك:\n• " + probs.slice(0, 8).join("\n• ") + "\n\nتحمّل برضه؟")) return;
+      const header = `/* =====================================================================
+   بيانات موقع واو كريب — WOW Crêpe site data
+   ---------------------------------------------------------------------
+   الأسهل: افتح editor.html في المتصفح وعدّل من هناك، وبعدين دوس
+   "تحميل الملف" واستبدل الملف ده بالملف الجديد.
+   Easiest: open editor.html in a browser, edit there, click
+   "Download file" and replace this file with the downloaded one.
+   Last edited: ${new Date().toLocaleString("en-GB")}
+   ===================================================================== */
+`;
+      const blob = new Blob([header + "window.WOW_DATA = " + JSON.stringify(D, null, 2) + ";\n"], { type: "text/javascript;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "menu.js"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      $("#dirty").classList.remove("show");
+      toast("اتحمل ✓ — حطه مكان القديم في فولدر data");
+    };
+
+    let tt;
+    function toast(m) { const el = $("#toast"); el.textContent = m; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2500); }
+
+    if (localStorage.getItem(KEY)) $("#dirty").classList.add("show");
+    render();
+  })();
+  </script>
+</body>
+</html>
